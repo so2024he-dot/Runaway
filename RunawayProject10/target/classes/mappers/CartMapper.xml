@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.itwillbs.mapper.CartMapper">
+
+    <!-- 
+        장바구니 관리 Mapper
+        - 장바구니 추가, 조회, 수정, 삭제
+    -->
+
+    <!-- 장바구니에 상품 추가 -->
+    <insert id="insertCart" parameterType="com.itwillbs.domain.CartVO">
+        INSERT INTO CART (
+            member_id,
+            goods_id,
+            cart_quantity,
+            created_at
+        ) VALUES (
+            #{member_id},
+            #{goods_id},
+            #{cart_quantity},
+            NOW()
+        )
+    </insert>
+
+    <!-- 회원별 장바구니 목록 조회 (상품 정보 포함 - JOIN) -->
+    <select id="getCartByMember" parameterType="int" 
+            resultType="com.itwillbs.domain.CartVO">
+        SELECT 
+            c.cart_id,
+            c.member_id,
+            c.goods_id,
+            c.cart_quantity,
+            c.created_at,
+            g.goods_name_kr,
+            g.goods_name_en,
+            g.goods_description,
+            g.goods_price,
+            g.goods_stock,
+            g.goods_category,
+            g.goods_image
+        FROM CART c
+        INNER JOIN GOODSLIST g ON c.goods_id = g.goods_id
+        WHERE c.member_id = #{member_id}
+        ORDER BY c.created_at DESC
+    </select>
+
+    <!-- 장바구니 수량 변경 -->
+    <update id="updateCartQuantity" parameterType="com.itwillbs.domain.CartVO">
+        UPDATE CART
+        SET cart_quantity = #{cart_quantity}
+        WHERE cart_id = #{cart_id}
+    </update>
+
+    <!-- 장바구니 개별 삭제 -->
+    <delete id="deleteCart" parameterType="int">
+        DELETE FROM CART
+        WHERE cart_id = #{cart_id}
+    </delete>
+
+    <!-- 회원별 장바구니 전체 삭제 -->
+    <delete id="deleteCartByMember" parameterType="int">
+        DELETE FROM CART
+        WHERE member_id = #{member_id}
+    </delete>
+
+    <!-- 장바구니 개수 조회 -->
+    <select id="getCartCount" parameterType="int" resultType="int">
+        SELECT COUNT(*)
+        FROM CART
+        WHERE member_id = #{member_id}
+    </select>
+
+    <!-- 장바구니 중복 체크 (같은 회원이 같은 상품을 장바구니에 담았는지) -->
+    <select id="checkDuplicate" parameterType="com.itwillbs.domain.CartVO" 
+            resultType="com.itwillbs.domain.CartVO">
+        SELECT 
+            c.cart_id,
+            c.member_id,
+            c.goods_id,
+            c.cart_quantity,
+            c.created_at,
+            g.goods_name_kr,
+            g.goods_name_en,
+            g.goods_description,
+            g.goods_price,
+            g.goods_stock,
+            g.goods_category,
+            g.goods_image
+        FROM CART c
+        INNER JOIN GOODSLIST g ON c.goods_id = g.goods_id
+        WHERE c.member_id = #{member_id}
+          AND c.goods_id = #{goods_id}
+    </select>
+
+    <!-- 특정 장바구니 ID로 조회 -->
+    <select id="getCartById" parameterType="int" 
+            resultType="com.itwillbs.domain.CartVO">
+        SELECT 
+            c.cart_id,
+            c.member_id,
+            c.goods_id,
+            c.cart_quantity,
+            c.created_at,
+            g.goods_name_kr,
+            g.goods_name_en,
+            g.goods_description,
+            g.goods_price,
+            g.goods_stock,
+            g.goods_category,
+            g.goods_image
+        FROM CART c
+        INNER JOIN GOODSLIST g ON c.goods_id = g.goods_id
+        WHERE c.cart_id = #{cart_id}
+    </select>
+
+    <!-- 선택한 장바구니 상품들 삭제 (여러 개) -->
+    <delete id="deleteCartByIds" parameterType="java.util.List">
+        DELETE FROM CART
+        WHERE cart_id IN
+        <foreach collection="list" item="cartId" open="(" separator="," close=")">
+            #{cartId}
+        </foreach>
+    </delete>
+
+    <!-- 특정 상품이 장바구니에 몇 개 담겨있는지 조회 -->
+    <select id="getCartCountByGoods" parameterType="int" resultType="int">
+        SELECT COALESCE(SUM(cart_quantity), 0)
+        FROM CART
+        WHERE goods_id = #{goods_id}
+    </select>
+
+    <!-- 회원별 장바구니 총 금액 계산 -->
+    <select id="getTotalAmountByMember" parameterType="int" resultType="int">
+        SELECT COALESCE(SUM(g.goods_price * c.cart_quantity), 0)
+        FROM CART c
+        INNER JOIN GOODSLIST g ON c.goods_id = g.goods_id
+        WHERE c.member_id = #{member_id}
+    </select>
+
+    <!-- 선택한 장바구니 상품들의 정보 조회 -->
+    <select id="getCartsByIds" parameterType="java.util.List" 
+            resultType="com.itwillbs.domain.CartVO">
+        SELECT 
+            c.cart_id,
+            c.member_id,
+            c.goods_id,
+            c.cart_quantity,
+            c.created_at,
+            g.goods_name_kr,
+            g.goods_name_en,
+            g.goods_description,
+            g.goods_price,
+            g.goods_stock,
+            g.goods_category,
+            g.goods_image
+        FROM CART c
+        INNER JOIN GOODSLIST g ON c.goods_id = g.goods_id
+        WHERE c.cart_id IN
+        <foreach collection="list" item="cartId" open="(" separator="," close=")">
+            #{cartId}
+        </foreach>
+        ORDER BY c.created_at DESC
+    </select>
+
+</mapper>

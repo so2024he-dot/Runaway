@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.itwillbs.mapper.GoodsListMapper">
+
+    <!-- 
+        상품 관리 Mapper
+        - 상품 등록, 조회, 수정, 삭제, 검색
+    -->
+
+    <!-- 상품 등록 -->
+    <insert id="insertGoods" parameterType="com.itwillbs.domain.GoodsListVO" 
+            useGeneratedKeys="true" keyProperty="goods_id">
+        INSERT INTO GOODSLIST (
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{goods_name_kr},
+            #{goods_name_en},
+            #{goods_description},
+            #{goods_price},
+            #{goods_stock},
+            #{goods_category},
+            #{goods_image},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <!-- 상품 조회 (ID로) -->
+    <select id="getGoods" parameterType="int" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        WHERE goods_id = #{goods_id}
+    </select>
+
+    <!-- 상품 목록 조회 (전체) -->
+    <select id="getGoodsList" resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 상품 수정 -->
+    <update id="updateGoods" parameterType="com.itwillbs.domain.GoodsListVO">
+        UPDATE GOODSLIST
+        SET
+            <if test="goods_name_kr != null">
+                goods_name_kr = #{goods_name_kr},
+            </if>
+            <if test="goods_name_en != null">
+                goods_name_en = #{goods_name_en},
+            </if>
+            <if test="goods_description != null">
+                goods_description = #{goods_description},
+            </if>
+            <if test="goods_price != null">
+                goods_price = #{goods_price},
+            </if>
+            <if test="goods_stock != null">
+                goods_stock = #{goods_stock},
+            </if>
+            <if test="goods_category != null">
+                goods_category = #{goods_category},
+            </if>
+            <if test="goods_image != null">
+                goods_image = #{goods_image},
+            </if>
+            updated_at = NOW()
+        WHERE goods_id = #{goods_id}
+    </update>
+
+    <!-- 상품 삭제 -->
+    <delete id="deleteGoods" parameterType="int">
+        DELETE FROM GOODSLIST
+        WHERE goods_id = #{goods_id}
+    </delete>
+
+    <!-- 카테고리별 상품 조회 -->
+    <select id="getGoodsByCategory" parameterType="String" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        WHERE goods_category = #{goods_category}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 상품 검색 (한글 이름으로) -->
+    <select id="searchGoodsByKr" parameterType="String" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        WHERE goods_name_kr LIKE CONCAT('%', #{keyword}, '%')
+           OR goods_description LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 상품 검색 (영문 이름으로) -->
+    <select id="searchGoodsByEn" parameterType="String" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        WHERE goods_name_en LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 재고 수량 업데이트 -->
+    <update id="updateStock" parameterType="com.itwillbs.domain.GoodsListVO">
+        UPDATE GOODSLIST
+        SET 
+            goods_stock = #{goods_stock},
+            updated_at = NOW()
+        WHERE goods_id = #{goods_id}
+    </update>
+
+    <!-- 재고 감소 (주문 시) -->
+    <update id="decreaseStock" parameterType="com.itwillbs.domain.GoodsListVO">
+        UPDATE GOODSLIST
+        SET 
+            goods_stock = goods_stock - #{goods_stock},
+            updated_at = NOW()
+        WHERE goods_id = #{goods_id}
+          AND goods_stock >= #{goods_stock}
+    </update>
+
+    <!-- 재고 증가 (주문 취소 시) -->
+    <update id="increaseStock" parameterType="com.itwillbs.domain.GoodsListVO">
+        UPDATE GOODSLIST
+        SET 
+            goods_stock = goods_stock + #{goods_stock},
+            updated_at = NOW()
+        WHERE goods_id = #{goods_id}
+    </update>
+
+    <!-- 가격대별 상품 조회 -->
+    <select id="getGoodsByPriceRange" parameterType="map" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        WHERE goods_price BETWEEN #{minPrice} AND #{maxPrice}
+        ORDER BY goods_price ASC
+    </select>
+
+    <!-- 인기 상품 조회 (구매가 많은 순) - 추후 ORDER 테이블과 JOIN 필요 -->
+    <select id="getPopularGoods" parameterType="int" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        ORDER BY created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 신상품 조회 -->
+    <select id="getNewGoods" parameterType="int" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        ORDER BY created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 재고 있는 상품만 조회 -->
+    <select id="getAvailableGoods" resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT 
+            goods_id,
+            goods_name_kr,
+            goods_name_en,
+            goods_description,
+            goods_price,
+            goods_stock,
+            goods_category,
+            goods_image,
+            created_at,
+            updated_at
+        FROM GOODSLIST
+        WHERE goods_stock > 0
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 회원별 구매 상품 조회 (ORDER 테이블이 있다면) -->
+    <select id="getGoodsByMember" parameterType="int" 
+            resultType="com.itwillbs.domain.GoodsListVO">
+        SELECT DISTINCT
+            g.goods_id,
+            g.goods_name_kr,
+            g.goods_name_en,
+            g.goods_description,
+            g.goods_price,
+            g.goods_stock,
+            g.goods_category,
+            g.goods_image,
+            g.created_at,
+            g.updated_at
+        FROM GOODSLIST g
+        -- INNER JOIN ORDER_DETAIL od ON g.goods_id = od.goods_id
+        -- INNER JOIN ORDERS o ON od.order_id = o.order_id
+        -- WHERE o.member_id = #{member_id}
+        -- ORDER BY o.order_date DESC
+        -- 현재는 ORDER 테이블이 없으므로 빈 결과 반환
+        WHERE 1=0
+    </select>
+
+</mapper>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="com.itwillbs.mapper.BoothMapper">
+
+    <!-- 부스 예약 -->
+    <insert id="insertBooth">
+        INSERT INTO BOOTH (
+            booth_number,
+            booth_status,
+            member_id,
+            reservation_date,
+            reservation_time
+        )
+        VALUES (
+            #{booth_number},
+            'occupied',
+            #{member_id},
+            #{reservation_date},
+            #{reservation_time}
+        )
+    </insert>
+    
+    <!-- 부스 조회 -->
+    <select id="getBooth" resultType="com.itwillbs.domain.BoothVO">
+        SELECT 
+            b.booth_id,
+            b.booth_number,
+            b.booth_status,
+            b.member_id,
+            b.reservation_date,
+            b.reservation_time,
+            b.created_at,
+            m.member_name,
+            m.member_phone,
+            m.member_email
+        FROM BOOTH b
+        LEFT JOIN MEMBER m ON b.member_id = m.member_id
+        WHERE b.booth_id = #{booth_id}
+    </select>
+    
+    <!-- 부스 목록 조회 -->
+    <select id="getBoothList" resultType="com.itwillbs.domain.BoothVO">
+        SELECT 
+            b.booth_id,
+            b.booth_number,
+            b.booth_status,
+            b.member_id,
+            b.reservation_date,
+            b.reservation_time,
+            b.created_at,
+            m.member_name,
+            m.member_phone
+        FROM BOOTH b
+        LEFT JOIN MEMBER m ON b.member_id = m.member_id
+        ORDER BY b.booth_number
+    </select>
+    
+    <!-- 이용 가능한 부스 조회 -->
+    <select id="getAvailableBooth" resultType="com.itwillbs.domain.BoothVO">
+        SELECT 
+            booth_id,
+            booth_number,
+            booth_status,
+            created_at
+        FROM BOOTH 
+        WHERE booth_status = 'available'
+        ORDER BY booth_number
+    </select>
+    
+    <!-- 회원별 부스 예약 조회 -->
+    <select id="getBoothByMember" resultType="com.itwillbs.domain.BoothVO">
+        SELECT 
+            b.booth_id,
+            b.booth_number,
+            b.booth_status,
+            b.member_id,
+            b.reservation_date,
+            b.reservation_time,
+            b.created_at
+        FROM BOOTH b
+        WHERE b.member_id = #{member_id}
+        ORDER BY b.reservation_date DESC
+    </select>
+    
+    <!-- 부스 예약 취소 (상태를 available로 변경) -->
+    <update id="deleteBooth">
+        UPDATE BOOTH 
+        SET 
+            booth_status = 'available',
+            member_id = NULL,
+            reservation_date = NULL,
+            reservation_time = NULL
+        WHERE booth_id = #{booth_id}
+    </update>
+    
+    <!-- 부스 예약 (기존 available 부스를 occupied로 변경) -->
+    <update id="reserveBooth">
+        UPDATE BOOTH 
+        SET 
+            booth_status = 'occupied',
+            member_id = #{member_id},
+            reservation_date = #{reservation_date},
+            reservation_time = #{reservation_time}
+        WHERE booth_id = #{booth_id}
+        AND booth_status = 'available'
+    </update>
+
+</mapper>

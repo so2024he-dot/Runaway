@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="com.itwillbs.mapper.CabinMapper">
+
+    <!-- 사물함 예약 -->
+    <insert id="insertCabin">
+        INSERT INTO CABIN (
+            cabinet_number,
+            cabinet_status,
+            member_id,
+            reservation_date,
+            reservation_time
+        )
+        VALUES (
+            #{cabinet_number},
+            'occupied',
+            #{member_id},
+            #{reservation_date},
+            #{reservation_time}
+        )
+    </insert>
+    
+    <!-- 사물함 조회 -->
+    <select id="getCabin" resultType="com.itwillbs.domain.CabinVO">
+        SELECT 
+            c.cabinet_id,
+            c.cabinet_number,
+            c.cabinet_status,
+            c.member_id,
+            c.reservation_date,
+            c.reservation_time,
+            c.created_at,
+            m.member_name,
+            m.member_phone,
+            m.member_email
+        FROM CABIN c
+        LEFT JOIN MEMBER m ON c.member_id = m.member_id
+        WHERE c.cabinet_id = #{cabinet_id}
+    </select>
+    
+    <!-- 사물함 목록 조회 -->
+    <select id="getCabinList" resultType="com.itwillbs.domain.CabinVO">
+        SELECT 
+            c.cabinet_id,
+            c.cabinet_number,
+            c.cabinet_status,
+            c.member_id,
+            c.reservation_date,
+            c.reservation_time,
+            c.created_at,
+            m.member_name,
+            m.member_phone
+        FROM CABIN c
+        LEFT JOIN MEMBER m ON c.member_id = m.member_id
+        ORDER BY c.cabinet_number
+    </select>
+    
+    <!-- 이용 가능한 사물함 조회 -->
+    <select id="getAvailableCabin" resultType="com.itwillbs.domain.CabinVO">
+        SELECT 
+            cabinet_id,
+            cabinet_number,
+            cabinet_status,
+            created_at
+        FROM CABIN 
+        WHERE cabinet_status = 'available'
+        ORDER BY cabinet_number
+    </select>
+    
+    <!-- 회원별 사물함 예약 조회 -->
+    <select id="getCabinByMember" resultType="com.itwillbs.domain.CabinVO">
+        SELECT 
+            c.cabinet_id,
+            c.cabinet_number,
+            c.cabinet_status,
+            c.member_id,
+            c.reservation_date,
+            c.reservation_time,
+            c.created_at
+        FROM CABIN c
+        WHERE c.member_id = #{member_id}
+        ORDER BY c.reservation_date DESC
+    </select>
+    
+    <!-- 사물함 예약 취소 (상태를 available로 변경) -->
+    <update id="deleteCabin">
+        UPDATE CABIN 
+        SET 
+            cabinet_status = 'available',
+            member_id = NULL,
+            reservation_date = NULL,
+            reservation_time = NULL
+        WHERE cabinet_id = #{cabinet_id}
+    </update>
+    
+    <!-- 사물함 예약 (기존 available 사물함을 occupied로 변경) -->
+    <update id="reserveCabin">
+        UPDATE CABIN 
+        SET 
+            cabinet_status = 'occupied',
+            member_id = #{member_id},
+            reservation_date = #{reservation_date},
+            reservation_time = #{reservation_time}
+        WHERE cabinet_id = #{cabinet_id}
+        AND cabinet_status = 'available'
+    </update>
+
+</mapper>

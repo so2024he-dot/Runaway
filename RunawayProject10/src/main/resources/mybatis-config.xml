@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-config.dtd">
+  
+<configuration>
+   
+   <!-- 설정 -->
+   <!-- <settings>
+      카멜케이스 자동 매핑
+      <setting name="mapUnderscoreToCamelCase" value="true"/>
+      NULL 값 처리
+      <setting name="jdbcTypeForNull" value="NULL"/>
+      로그 출력
+      <setting name="logImpl" value="LOG4J"/>
+   </settings> -->
+   
+   
+  
+   <!-- 타입 별칭 설정 -->
+   <typeAliases>
+   
+      <package name="com.itwillbs.domain"/>
+      <!-- 회원 및 인증 -->
+      
+     <!--  <typeAlias type="com.itwillbs.domain.MemberVO" alias="memberVO"/> -->
+      
+      <!-- 예약 시스템 -->
+      <!-- <typeAlias type="com.itwillbs.domain.BoothVO" alias="boothVO"/>
+      <typeAlias type="com.itwillbs.domain.CabinVO" alias="cabinVO"/>
+      <typeAlias type="com.itwillbs.domain.BoothCabinVO" alias="boothCabinVO"/> -->
+      
+      <!-- 결제 시스템 -->
+      <!-- <typeAlias type="com.itwillbs.domain.PayVO" alias="payVO"/> -->
+<!--       <typeAlias type="com.itwillbs.domain.CardVO" alias="cardVO"/> -->
+      
+      <!-- 상품 및 장바구니 -->
+      <!-- <typeAlias type="com.itwillbs.domain.GoodsListVO" alias="goodsListVO"/>
+      <typeAlias type="com.itwillbs.domain.CartVO" alias="cartVO"/> -->
+      
+      <!-- 리뷰 -->
+      <!-- <typeAlias type="com.itwillbs.domain.ReviewVO" alias="reviewVO"/> -->
+   </typeAliases>
+   
+</configuration>
